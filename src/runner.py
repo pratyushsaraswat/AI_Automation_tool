@@ -29,10 +29,12 @@ from src.sites.mycareernet import MyCareernetAdapter, is_anonymous_company
 from src.sites.naukri import NaukriAdapter, salary_ceiling_lpa
 from src.sites.randstad import RandstadAdapter
 from src.sites.teamlease import TeamLeaseAdapter
+from src.sites.uplers import UplersAdapter
 from src.sites.wellfound import WellfoundAdapter
 
 ADAPTERS = {"naukri": NaukriAdapter, "linkedin": LinkedInAdapter, "mycareernet": MyCareernetAdapter,
-            "teamlease": TeamLeaseAdapter, "randstad": RandstadAdapter, "wellfound": WellfoundAdapter}
+            "teamlease": TeamLeaseAdapter, "randstad": RandstadAdapter, "wellfound": WellfoundAdapter,
+            "uplers": UplersAdapter}
 console = Console()
 
 
@@ -42,8 +44,11 @@ def _defaults(site: str, cfg: dict) -> dict:
     if site == "linkedin" and not kws:
         kws = [parse_qs(urlsplit(u).query).get("keywords", [""])[0] for u in cfg.get("search_urls") or []]
     locs = (qs[0].get("locations") if qs else None) or []
-    days = (cfg.get("job_age_days") or cfg.get("date_posted_days")
-            or {"day": 1, "week": 7, "month": 30}.get(cfg.get("date_posted"), 7))
+    days = cfg.get("job_age_days")
+    if days is None:
+        days = cfg.get("date_posted_days")
+    if days is None:
+        days = {"day": 1, "week": 7, "month": 30}.get(cfg.get("date_posted"), 7)
     return {"keywords": [k for k in kws if k], "exp": (qs[0].get("experience") if qs else None) or 2,
             "locations": [l for l in locs if l], "days": days, "sort": cfg.get("sort_by_date", True),
             "ctc": int(cfg.get("min_ctc_lpa") or 0)}
@@ -215,13 +220,26 @@ def choose_search(site: str, settings: Settings, keywords=None, exp=None, locati
         days = int(raw) if raw.isdigit() else d["days"]
         raw = console.input(escape(f"  Newest first (sort by date)? [{'Y/n' if d['sort'] else 'y/N'}] > ")).strip().lower()
         sort = d["sort"] if not raw else raw.startswith("y")
-        ctc = _ask_ctc(d["ctc"]) if site == "naukri" else d["ctc"]
+        ctc = _ask_ctc(d["ctc"]) if site in ("naukri", "uplers") else d["ctc"]
         if site == "naukri":
             cfg["recommended"] = _ask_recommended(cfg.get("recommended", True))
         if site == "linkedin":
             easy_only = cfg.get("easy_apply_only", False)
             raw = console.input(escape(f"  Easy Apply only? (n = also company-site jobs) [{'Y/n' if easy_only else 'y/N'}] > ")).strip().lower()
             cfg["easy_apply_only"] = easy_only if not raw else raw.startswith("y")
+        if site == "uplers":
+            modes = cfg.get("work_mode") or []
+            raw = console.input(escape(
+                f"  Work mode (remote,hybrid,onsite; '-' = all) [{','.join(modes) or 'all'}] > ")).strip().lower()
+            if raw == "-":
+                cfg["work_mode"] = []
+            elif raw:
+                cfg["work_mode"] = [m.strip() for m in raw.split(",") if m.strip()]
+            native = bool(cfg.get("native_only", False))
+            raw = console.input(escape(
+                f"  Uplers-onboarded only (skip aggregated Naukri-style posts)? "
+                f"[{'Y/n' if native else 'y/N'}] > ")).strip().lower()
+            cfg["native_only"] = native if not raw else raw.startswith("y")
     else:
         sort = d["sort"]
         ctc = d["ctc"]
@@ -241,9 +259,17 @@ def choose_search(site: str, settings: Settings, keywords=None, exp=None, locati
         cfg["date_posted_days"] = days
         cfg["experience"] = exp
         cfg["experience_levels"] = [1, 2] if exp < 2 else [2, 3] if exp < 5 else [3, 4] if exp < 10 else [4, 5]
+        if site == "uplers":
+            cfg["min_ctc_lpa"] = ctc
+    extra = ""
+    if site == "uplers":
+        extra = (f" · {','.join(cfg.get('work_mode') or []) or 'all modes'}"
+                 + (" · onboarded only" if cfg.get("native_only") else " · onboarded+aggregated")
+                 + (f" · {cfg.get('min_ctc_lpa')}+ LPA" if cfg.get("min_ctc_lpa") else ""))
     console.print(f"  → {', '.join(kws)} · {exp} yrs · {', '.join(locs) or 'anywhere'} · last {days} day(s)"
                   f"{' · newest first' if sort else ''}"
                   + (f" · {ctc}+ LPA" if site == "naukri" and ctc else "")
+                  + extra
                   + (" · recommended jobs" if site == "naukri" and cfg.get("recommended", True) else ""))
 
 

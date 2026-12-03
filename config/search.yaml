@@ -66,6 +66,23 @@ randstad:
   experience: 2            # skip jobs asking more than experience + 2 years ("experience 8" on the job page)
   pages_per_query: 5       # 30 jobs per page
 
+uplers:
+  # All Jobs on platform.uplers.com — same request the site fires with Experience 2–4:
+  # GET /api/talent/hr/opportunities?pagination=10&page=1&is_count=0&experience=2%2C4&partner_companies=1
+  # Log in once: python -m src.main login --site uplers
+  # Apply cannot be withdrawn.
+  search_urls: []
+  #  - "https://platform.uplers.com/talent/all-opportunities?experience=2%2C4"
+  queries: []                  # empty = browse the Experience 2–4 feed (no search box text)
+  #  - keywords: "java developer"
+  work_mode: []                # [] = all (Onsite/Hybrid/Remote unchecked). Or [remote, hybrid]
+  native_only: false
+  saved_only: false
+  experience: 2                # sent as experience=2%2C4
+  date_posted_days: 0          # 0 = Posted Date unset (same as the screenshot)
+  min_ctc_lpa: 10
+  pages_per_query: 8           # 10 jobs per page
+
 wellfound:
   # Startup jobs. Role pages: wellfound.com/role/l/<role>/<place>  (place: india, bangalore, mumbai, pune,
   # delhi, hyderabad, gurgaon ... or "remote" for remote-only). Or paste any wellfound role link here:
@@ -104,6 +121,7 @@ limits:
   daily_cap_by_site:
     linkedin: 15         # LinkedIn flags bursts — keep lower
     wellfound: 15        # Wellfound caps active applications and flags bursts
+    uplers: 40           # apply cannot be undone on Uplers — keep a ceiling
   min_match_score: 60    # 0-100; jobs below this are skipped
   ask_low_match_software: true  # below min score -> ask you 'apply anyway? y' (also in --auto); false = skip
 

@@ -1,7 +1,7 @@
 # Job Apply Assistant
 
 Searches jobs, scores them against your resume, fills applications — **you approve each one**.
-Sites: Naukri, LinkedIn (Easy Apply + external), MyCareernet, TeamLease Digital, Randstad India, Wellfound, company sites: Greenhouse & Lever (auto-fill),
+Sites: Naukri, LinkedIn (Easy Apply + external), MyCareernet, TeamLease Digital, Randstad India, Wellfound, Uplers (platform.uplers.com), company sites: Greenhouse & Lever (auto-fill),
 any other site (assisted: fills what it can, you submit).
 
 ## Setup
@@ -34,6 +34,9 @@ python -m src.main run --site randstad --auto --limit 20
 python -m src.main login --site wellfound
 python -m src.main run --site wellfound --dry-run
 python -m src.main run --site wellfound --auto --limit 15      # startup jobs; you approve unknown answers
+python -m src.main login --site uplers
+python -m src.main run --site uplers --dry-run                 # All Jobs feed via Uplers APIs
+python -m src.main run --site uplers --auto --limit 20         # apply on Uplers (cannot be withdrawn)
 python -m src.main apply --url "https://acme.wd5.myworkdayjobs.com/..."   # any job link (Workday etc.)
 python -m src.main apply --file links.txt   # one link per line
 python -m src.main export --applied-only     # data/applications.csv (also auto-updated after every job)
@@ -100,7 +103,7 @@ Sites change markup. Screenshots + HTML are saved to `data/debug/`. Update the `
 ```
 src/core/   browser, human pacing, review, answer engine, llm, matcher, tracker
 src/core/forms.py  generic form scanner/filler (LinkedIn modal, Greenhouse, Lever, generic)
-src/sites/  base.py (adapter contract), naukri.py, linkedin.py
+src/sites/  base.py (adapter contract), naukri.py, linkedin.py, uplers.py
 src/ats/    greenhouse.py, lever.py, generic.py (company sites)
 src/runner.py  orchestration     src/main.py  CLI
 ```

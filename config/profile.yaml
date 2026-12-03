@@ -17,7 +17,9 @@ experience:
   current_title: "Software Developer"
   current_ctc_lpa: 9          # ₹9,00,000 per annum
   expected_ctc_lpa: 15
-  notice_period_days: 30
+  notice_period_days: 7       # informational; notice answers are computed from last_working_day
+  last_working_day: 2026-12-04   # serving notice: "immediate joiner"; days-left / date answers come from this
+  immediate_within_days: 7       # within this many days of the last day -> "Immediate" / "Yes, immediate joiner"
   willing_to_relocate: true
   skill_years: 2            # "years of experience with X?" for any skill on your resume / skills list
   unknown_skill_years: ask  # skill NOT on your resume: "ask" (recommended) or a number, e.g. 0
@@ -43,7 +45,7 @@ skills:
 # Longest matching key wins. Empty values are ignored (falls through to LLM / asks you).
 answers:
   "phone country code": "India (+91)"
-  "notice period": "30"
+  "notice period": "7"
   "current ctc": "9"
   "expected ctc": "15"
   "linkedin": "https://www.linkedin.com/in/pratyush-saraswat/"
@@ -68,5 +70,5 @@ answers:
   "years experience go": "2"
   "years experience golang": "2"
   "years experience kafka": "2"
-  "immediate joiner": "No"
+  "immediate joiner": "Yes"
   "gender": "Male"              # optional
